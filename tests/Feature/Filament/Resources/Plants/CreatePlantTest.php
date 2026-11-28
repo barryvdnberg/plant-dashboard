@@ -1,6 +1,10 @@
 <?php
 
+use App\Enums\GrowthPattern;
+use App\Enums\HardinessZone;
+use App\Enums\Month;
 use App\Filament\Resources\Plants\Pages\CreatePlant;
+use App\Filament\Resources\Plants\Pages\EditPlant;
 use App\Models\Plant;
 use App\Models\Species;
 use App\Models\User;
@@ -61,4 +65,65 @@ it('generates the plant name from the selected species', function (): void {
         ->fillForm(['species_id' => $species->getKey()])
         ->callAction(TestAction::make('generate')->schemaComponent('name'))
         ->assertSchemaStateSet(['name' => $species->name]);
+});
+
+it('saves base details and a named cultivar through all steps of the plant wizard', function (): void {
+    createRequiredLanguages();
+    $species = Species::factory()->create();
+
+    $page = livewire(CreatePlant::class)
+        ->assertWizardCurrentStep(1)
+        ->fillForm([
+            'species_id' => $species->id,
+            'name' => $species->scientific_name,
+            'localizations' => [],
+        ])
+        ->goToNextWizardStep()
+        ->assertHasNoFormErrors()
+        ->assertWizardCurrentStep(2)
+        ->fillForm([
+            'baseCultivar.properties.growth_styles' => [GrowthPattern::SHRUB->value],
+            'baseCultivar.environment.winter_hardiness' => HardinessZone::ZONE_5->value,
+            'baseCultivar.blooming.months' => [Month::MAY->value],
+        ])
+        ->goToWizardStep(3)
+        ->assertHasNoFormErrors()
+        ->assertWizardCurrentStep(3)
+        ->callAction(TestAction::make('add')->schemaComponent('cultivars'));
+
+    $item = array_key_last($page->get('data.cultivars'));
+    $page->fillForm(["cultivars.{$item}.name" => 'Summer Glow'])
+        ->callAction(TestAction::make('getBaseCultivarReference')->schemaComponent('cultivars'), arguments: ['item' => $item])
+        ->assertHasNoActionErrors()
+        ->assertSchemaStateSet([
+            "cultivars.{$item}.name" => 'Summer Glow',
+            "cultivars.{$item}.environment.winter_hardiness" => HardinessZone::ZONE_5->value,
+        ])
+        ->fillForm([
+            "cultivars.{$item}.environment.winter_hardiness" => HardinessZone::ZONE_8->value,
+            "cultivars.{$item}.blooming.months" => [Month::JULY->value],
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $plant = Plant::whereBelongsTo($species)->sole();
+    $base = $plant->baseCultivar()->sole();
+    $cultivar = $plant->cultivars()->sole();
+
+    expect($base->name)->toBeNull()
+        ->and($base->properties->growthStyles()->sole()->name)->toBe(GrowthPattern::SHRUB->value)
+        ->and($base->environment->winter_hardiness)->toBe(HardinessZone::ZONE_5)
+        ->and($base->blooming->months()->sole()->index)->toBe(Month::MAY->value)
+        ->and($cultivar->name)->toBe('Summer Glow')
+        ->and($cultivar->environment->winter_hardiness)->toBe(HardinessZone::ZONE_8)
+        ->and($cultivar->blooming->months()->sole()->index)->toBe(Month::JULY->value);
+
+    livewire(EditPlant::class, ['record' => $plant->id])
+        ->fillForm(['baseCultivar.blooming.months' => [Month::JUNE->value]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($plant->baseCultivar()->sole()->id)->toBe($base->id)
+        ->and($base->blooming->months()->sole()->index)->toBe(Month::JUNE->value)
+        ->and($cultivar->blooming->months()->sole()->index)->toBe(Month::JULY->value);
 });
