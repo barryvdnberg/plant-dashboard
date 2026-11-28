@@ -4,12 +4,10 @@ namespace App\Models;
 
 use App\Models\Concerns\HasModelLabel;
 use App\Models\Contracts\CachesLocalizedLabels;
-use App\Models\Contracts\Localization;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphPivot;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use Illuminate\Support\Facades\File;
 
 class Localizable extends MorphPivot
 {
@@ -52,27 +50,5 @@ class Localizable extends MorphPivot
     public function language(): BelongsTo
     {
         return $this->belongsTo(Language::class);
-    }
-
-    public static function getImplementedModels(): array
-    {
-        $model_path = app_path('Models');
-        $model_files = File::allFiles($model_path);
-
-        $models = collect($model_files)->map(function ($file) {
-            return 'App\\Models\\'.$file->getFilenameWithoutExtension();
-        })->filter(function ($class) {
-            if (! class_exists($class)) {
-                return false;
-            }
-            // check if it implements Localization interface
-            if ((new $class) instanceof Localization) {
-                return true;
-            }
-
-            return false;
-        });
-
-        return $models->values()->toArray();
     }
 }

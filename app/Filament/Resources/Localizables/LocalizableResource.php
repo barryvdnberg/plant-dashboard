@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Localizables;
 
 use App\Filament\Forms\Builder\LocalizableForm;
-use App\Filament\Resources\Localizables\Pages\CreateLocalizable;
 use App\Filament\Resources\Localizables\Pages\EditLocalizable;
 use App\Filament\Resources\Localizables\Pages\ListLocalizables;
 use App\Filament\Resources\Localizables\Tables\LocalizablesTable;
@@ -20,7 +19,7 @@ class LocalizableResource extends Resource
     protected static ?string $model = Localizable::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
-    
+
     protected static string|UnitEnum|null $navigationGroup = 'Extras';
 
     protected static ?string $recordTitleAttribute = 'field';
@@ -58,7 +57,6 @@ class LocalizableResource extends Resource
     {
         return [
             'index' => ListLocalizables::route('/'),
-            'create' => CreateLocalizable::route('/create'),
             'edit' => EditLocalizable::route('/{record}/edit'),
         ];
     }
