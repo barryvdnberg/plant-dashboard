@@ -130,29 +130,19 @@ final class MaintenanceForm
             });
     } 
 
-    private static ?array $enabledGrowthPatterns = null;
-
-    private static function enabledGrowthPatterns(Get $get): array
-    {
-        if (self::$enabledGrowthPatterns === null) {
-            $enabledEnums = collect($get('properties.growth_styles'))->mapWithKeys(fn (GrowthPattern $pattern) => [
-                $pattern->value => $pattern->getLabel(),
-            ])->all();
-
-            if (! in_array('default', $enabledEnums)) {
-                $enabledEnums['default'] = __('enums.growth_pattern.default');
-            }
-
-            self::$enabledGrowthPatterns = $enabledEnums;
-        }
-
-        return self::$enabledGrowthPatterns ?? [];
-    }
-
     private static function notInEnabledGrowthPatterns(): Closure
     {
-        return function (Get $get, ?string $value): bool {
-            return ! in_array($value, array_keys(self::enabledGrowthPatterns($get)));
+        return static function (Get $get, ?string $value): bool {
+            if ($value === GrowthPattern::DEFAULT->value) {
+                return false;
+            }
+
+            return ! collect($get->array('properties.growth_styles'))
+                ->contains(static function (mixed $pattern) use ($value): bool {
+                    $key = $pattern instanceof GrowthPattern ? $pattern->value : $pattern;
+
+                    return $key === $value;
+                });
         };
     }
 }

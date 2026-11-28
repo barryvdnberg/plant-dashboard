@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Gardens\RelationManagers;
 
+use App\Filament\Forms\Components\NumberInput;
 use App\Filament\Resources\Cultivars\Tables\CultivarsTable;
 use App\Models\Cultivar;
 use App\Models\GardenPlant;
@@ -13,7 +14,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\ModalTableSelect;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
@@ -64,8 +64,7 @@ class PlantsRelationManager extends RelationManager
                     }),
                 TextInput::make('name')
                     ->required(),
-                TextInput::make('size')
-                    ->numeric()
+                NumberInput::make('size')
                     ->minValue(0)
                     ->maxValue(999999.99),
             ]);

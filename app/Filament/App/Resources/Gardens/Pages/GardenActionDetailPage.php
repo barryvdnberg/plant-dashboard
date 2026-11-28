@@ -26,13 +26,13 @@ class GardenActionDetailPage extends Page
 
     public int $threshold = 6;
 
-    public function mount(int|string $record, int|string $gardenPlant): void
+    public function mount(int|string $record, GardenPlant $gardenPlant): void
     {
         $this->record = $this->resolveRecord($record);
         $this->authorize('view', $this->getRecord());
 
         $this->gardenPlant = GardenPlant::query()
-            ->where('id', $gardenPlant)
+            ->whereKey($gardenPlant->getKey())
             ->where('garden_id', $this->getRecord()->id)
             ->whereHas('garden', fn ($q) => $q->where('user_id', Auth::id()))
             ->with('cultivar.environment')
