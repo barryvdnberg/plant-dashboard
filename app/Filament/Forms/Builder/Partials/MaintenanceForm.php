@@ -102,33 +102,28 @@ final class MaintenanceForm
     private static function generateMaintenanceMonthsAction(): Action
     {
         return Action::make(__('Generate'))
-            ->action(function (MatrixField $component) {
-                $months = (array) $component->getContainer()->getParentComponent()->getState() ?? [];
+            ->actionJs(<<<'JS'
+                const months = Object.values($get('../../blooming.months') ?? {});
+                const values = Array.from({ length: 12 }, (_, index) => Number($state?.[index] ?? 0));
 
-                $values = array_map('intval', (array) $component->getState());
+                for (const month of months) {
+                    const index = Number(month) - 1;
 
-                foreach ($months as $month) {
-                    if ($month instanceof Month) {
-                        $month = $month->value;
+                    if (!Number.isInteger(index) || index < 0 || index >= values.length) {
+                        continue;
                     }
 
-                    $month = (int) $month;
+                    const previous = (index + values.length - 1) % values.length;
+                    const next = (index + 1) % values.length;
 
-                    $values[($month + 11) % 12] = 2;
-
-                    $previous = ($month + 10) % 12;
-                    if (($values[$previous] ?? 0) < 2) {
-                        $values[$previous] = 1;
-                    }
-                    $next = $month % 12;
-                    if (($values[$next] ?? 0) < 2) {
-                        $values[$next] = 1;
-                    }
+                    values[index] = 2;
+                    values[previous] = Math.max(values[previous], 1);
+                    values[next] = Math.max(values[next], 1);
                 }
 
-                $component->state($values);
-            });
-    } 
+                $set('recommendations', values);
+                JS);
+    }
 
     private static function notInEnabledGrowthPatterns(): Closure
     {
