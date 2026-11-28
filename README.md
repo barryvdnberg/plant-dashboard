@@ -94,6 +94,8 @@ composer test:browser
 
 Run a single file with `php artisan test path/to/Test.php`. Use `php vendor/bin/pint --test path/to/file.php` to check formatting in a file you edited.
 
+See the [form testing plan](docs/form-testing-plan.md) for to test.
+
 ## Project layout
 
 | Path | Responsibility |
