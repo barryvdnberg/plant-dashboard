@@ -121,6 +121,17 @@ class BelongsToSelect extends Select
         return parent::getRelationshipTitleAttribute() ?? 'name';
     }
 
+    public function getInValidationRuleValues(): ?array
+    {
+        // A single-option state cast turns arrays into null before Select validates the option.
+        // preventing multiple selections from being validated.
+        if (is_array($this->getRawState())) {
+            return [];
+        }
+
+        return parent::getInValidationRuleValues();
+    }
+
     public function toEmbeddedHtml(): string
     {
         $this->getRelationship();
