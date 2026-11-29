@@ -59,7 +59,7 @@ it('rejects changing an existing translation to a missing language', function ()
     livewire(EditLocalizable::class, ['record' => $translation->id])
         ->fillForm(['language_id' => $this->english->id + 1, 'value' => 'New name'])
         ->call('save')
-        ->assertHasFormErrors(['language_id']);
+        ->assertHasFormErrors(['language_id' => 'in']);
 
     expect($translation->fresh()->language_id)->toBe($this->english->id)
         ->and($translation->fresh()->value)->toBe('Rose family');

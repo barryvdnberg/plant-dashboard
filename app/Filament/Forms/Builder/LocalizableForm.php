@@ -3,7 +3,6 @@
 namespace App\Filament\Forms\Builder;
 
 use App\Filament\Forms\Components\BelongsToSelect;
-use App\Models\Language;
 use App\Models\Localizable;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -28,7 +27,6 @@ final class LocalizableForm extends FormBuilder
 
             BelongsToSelect::make('language_id')
                 ->required()
-                ->exists(Language::class, 'id')
                 ->rule(self::uniqueTranslationRule(...))
                 ->validationMessages([
                     'unique' => __('A translation already exists for this record, language, and field.'),
