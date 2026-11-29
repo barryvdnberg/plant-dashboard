@@ -112,3 +112,26 @@ it('checks the destination when a garden plant is saved', function (): void {
 
     expect($plant->fresh()->garden_id)->toBe($source->id);
 });
+
+it('rejects missing gardens and cultivars when creating a garden plant', function (): void {
+    livewire(CreateGardenPlant::class)
+        ->fillForm(['name' => 'New plant', 'garden_id' => 1, 'cultivar_id' => 1])
+        ->call('create')
+        ->assertHasFormErrors(['garden_id' => 'in', 'cultivar_id' => 'in']);
+
+    expect(GardenPlant::count())->toBe(0);
+});
+
+it('rejects multiple values submitted to a single garden or cultivar select', function (): void {
+    $garden = Garden::factory()->create();
+    $cultivar = Cultivar::factory()->create();
+
+    livewire(CreateGardenPlant::class)
+        ->fillForm(['name' => 'New plant'])
+        ->set('data.garden_id', [$garden->id])
+        ->set('data.cultivar_id', [$cultivar->id])
+        ->call('create')
+        ->assertHasFormErrors(['garden_id' => 'in', 'cultivar_id' => 'in']);
+
+    expect(GardenPlant::count())->toBe(0);
+});
