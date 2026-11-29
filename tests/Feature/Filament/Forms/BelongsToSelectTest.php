@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Livewire\livewire;
@@ -78,13 +79,19 @@ it('uses an explicit relationship and custom title column in search, preload and
     )->preload();
 
     $page = livewire(CreatePlant::class);
-    Schema::make($page->instance())->model(Localizable::class)->statePath('data')->components([$field])->getComponents();
+    $schema = Schema::make($page->instance())->model(Localizable::class)->statePath('data')->components([$field]);
+    $schema->getComponents();
     $field->state($english->id);
 
     expect($field->getOptions())->toBe([$english->id => 'en'])
         ->and($field->getSearchResults('en'))->toBe([$english->id => 'en'])
         ->and($field->getOptionLabel())->toBe('en')
         ->and($searches)->toContain('en', null);
+
+    expect($schema->validate())->toBe(['data' => ['locale' => (string) $english->id]]);
+
+    $field->state($dutch->id);
+    expect($schema->validate(...))->toThrow(ValidationException::class);
 });
 
 it('resolves the edit hint using the related model when a relationship has an alias', function (): void {
