@@ -36,6 +36,9 @@ final class MaintenanceForm
                 ->disableOptionWhen(static fn (Get $get, mixed $value): bool => ! self::isEnabledGroup($value, $get->array('properties.growth_styles')))
                 ->keyFieldName('group')
                 ->default([['group' => GrowthPattern::DEFAULT->value]])
+                ->required()
+                ->rule('array')
+                ->rule(self::maintenanceGroupsRule(...))
                 ->schema(self::getRepeaterContent())
                 ->cloneable()
                 ->itemDeletable(static fn (array $item): bool => ($item['group'] ?? null) !== GrowthPattern::DEFAULT->value)
@@ -140,9 +143,39 @@ final class MaintenanceForm
             $component->state($items);
         }
     }
+
+    private static function maintenanceGroupsRule(Get $get): Closure
+    {
+        $growthStyles = $get->array('properties.growth_styles');
+
+        return static function (string $attribute, mixed $value, Closure $fail) use ($growthStyles): void {
+            if (! is_array($value)) {
+                return;
             }
 
+            $groups = [];
 
+            foreach ($value as $item) {
+                $group = $item['group'] ?? null;
+
+                if (! self::isEnabledGroup($group, $growthStyles)) {
+                    $fail(__('Each maintenance group must be the default or match a selected growth style.'));
+
+                    return;
+                }
+
+                if (isset($groups[$group])) {
+                    $fail(__('Each maintenance group can appear only once.'));
+
+                    return;
+                }
+
+                $groups[$group] = true;
+            }
+
+            if (! isset($groups[GrowthPattern::DEFAULT->value])) {
+                $fail(__('The default maintenance group is required.'));
+            }
         };
     }
 
