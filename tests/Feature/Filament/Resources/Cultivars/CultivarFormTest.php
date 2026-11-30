@@ -266,3 +266,46 @@ it('persists maintenance tabs only when the cultivar is saved', function (): voi
 
     expect($cultivar->maintenance()->sole()->id)->toBe($default->id);
 });
+
+it('rejects invalid maintenance groups before saving the cultivar or its relationships', function (array $groups): void {
+    $plant = Plant::factory()->create();
+    $cultivar = $plant->cultivars()->create(['name' => 'Original cultivar']);
+    $properties = $cultivar->properties()->create(['plant_type' => PlantType::SHRUB]);
+    $properties->growthStyles()->create(['name' => GrowthPattern::SHRUB->value]);
+    $default = $cultivar->maintenance()->create(['group' => GrowthPattern::DEFAULT]);
+
+    livewire(EditCultivar::class, ['record' => $cultivar->id])
+        ->fillForm(['name' => 'Unsaved name'])
+        ->set('data.maintenance', array_map(static fn (mixed $group): array => ['group' => $group], $groups))
+        ->call('save')
+        ->assertHasFormErrors(['maintenance']);
+
+    expect($cultivar->fresh()->name)->toBe('Original cultivar')
+        ->and($cultivar->maintenance()->sole()->id)->toBe($default->id);
+})->with([
+    'unknown group' => [['default', 'unknown']],
+    'growth style that is not selected' => [['default', 'tree']],
+    'array instead of a group' => [['default', ['shrub']]],
+    'duplicate default' => [['default', 'default']],
+    'duplicate selected group' => [['default', 'shrub', 'shrub']],
+    'missing default' => [['shrub']],
+    'empty collection' => [[]],
+]);
+
+it('adds a default tab when editing a cultivar with only a growth-specific maintenance group', function (): void {
+    $plant = Plant::factory()->create();
+    $cultivar = $plant->cultivars()->create(['name' => 'Older cultivar']);
+    $properties = $cultivar->properties()->create(['plant_type' => PlantType::SHRUB]);
+    $properties->growthStyles()->create(['name' => GrowthPattern::SHRUB->value]);
+    $shrub = $cultivar->maintenance()->create(['group' => GrowthPattern::SHRUB]);
+
+    $page = livewire(EditCultivar::class, ['record' => $cultivar->id]);
+
+    expect(array_column($page->get('data.maintenance'), 'group'))->toBe(['shrub', 'default'])
+        ->and($cultivar->maintenance()->sole()->id)->toBe($shrub->id);
+
+    $page->call('save')->assertHasNoFormErrors();
+
+    expect($cultivar->maintenance()->where('group', GrowthPattern::DEFAULT->value)->count())->toBe(1)
+        ->and($shrub->fresh()->group)->toBe(GrowthPattern::SHRUB);
+});
