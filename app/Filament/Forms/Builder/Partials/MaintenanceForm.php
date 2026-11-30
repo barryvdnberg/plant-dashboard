@@ -34,11 +34,11 @@ final class MaintenanceForm
                 ->options(GrowthPattern::class)
                 ->disableOptionWhen(self::notInEnabledGrowthPatterns())
                 ->keyFieldName('group')
-                ->default([['group' => 'default']])
+                ->default([['group' => GrowthPattern::DEFAULT->value]])
                 ->schema(self::getRepeaterContent())
                 ->cloneable()
-                ->itemDeletable(static fn (array $item): bool => ($item['group'] ?? null) !== 'default')
-                ->itemEditable(static fn (array $item): bool => ($item['group'] ?? null) !== 'default')/** */
+                ->itemDeletable(static fn (array $item): bool => ($item['group'] ?? null) !== GrowthPattern::DEFAULT->value)
+                ->itemEditable(static fn (array $item): bool => ($item['group'] ?? null) !== GrowthPattern::DEFAULT->value),
         ];
     }
 
