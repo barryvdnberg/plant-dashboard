@@ -104,7 +104,7 @@ class TabRepeater extends Repeater
             $labels = $component->getOptions();
             $value = $container->getRawState()[$component->getKeyFieldName()] ?? null;
 
-            return $labels[$value] ?? null;
+            return is_string($value) || is_int($value) ? ($labels[$value] ?? null) : null;
         });
 
         $this->disableOptionWhen(static function (TabRepeater $component, $value, array|null $state) {
