@@ -86,6 +86,7 @@ it('saves base details and a named cultivar through all steps of the plant wizar
             'baseCultivar.environment.winter_hardiness' => HardinessZone::ZONE_5->value,
             'baseCultivar.blooming.months' => [Month::MAY->value],
         ])
+        ->set('data.baseCultivar.maintenance.shrub-group', ['group' => GrowthPattern::SHRUB->value])
         ->goToWizardStep(3)
         ->assertHasNoFormErrors()
         ->assertWizardCurrentStep(3)
@@ -114,9 +115,11 @@ it('saves base details and a named cultivar through all steps of the plant wizar
         ->and($base->properties->growthStyles()->sole()->name)->toBe(GrowthPattern::SHRUB->value)
         ->and($base->environment->winter_hardiness)->toBe(HardinessZone::ZONE_5)
         ->and($base->blooming->months()->sole()->index)->toBe(Month::MAY->value)
+        ->and($base->maintenance()->orderBy('group')->pluck('group')->all())->toBe([GrowthPattern::DEFAULT, GrowthPattern::SHRUB])
         ->and($cultivar->name)->toBe('Summer Glow')
         ->and($cultivar->environment->winter_hardiness)->toBe(HardinessZone::ZONE_8)
-        ->and($cultivar->blooming->months()->sole()->index)->toBe(Month::JULY->value);
+        ->and($cultivar->blooming->months()->sole()->index)->toBe(Month::JULY->value)
+        ->and($cultivar->maintenance()->orderBy('group')->pluck('group')->all())->toBe([GrowthPattern::DEFAULT, GrowthPattern::SHRUB]);
 
     livewire(EditPlant::class, ['record' => $plant->id])
         ->fillForm(['baseCultivar.blooming.months' => [Month::JUNE->value]])
@@ -126,4 +129,18 @@ it('saves base details and a named cultivar through all steps of the plant wizar
     expect($plant->baseCultivar()->sole()->id)->toBe($base->id)
         ->and($base->blooming->months()->sole()->index)->toBe(Month::JUNE->value)
         ->and($cultivar->blooming->months()->sole()->index)->toBe(Month::JULY->value);
+});
+
+it('requires a default maintenance group for the base cultivar when saving a plant', function (): void {
+    createRequiredLanguages();
+    $plant = Plant::factory()->create();
+    $base = $plant->baseCultivar()->create();
+    $default = $base->maintenance()->create(['group' => GrowthPattern::DEFAULT]);
+
+    livewire(EditPlant::class, ['record' => $plant->id])
+        ->set('data.baseCultivar.maintenance', [])
+        ->call('save')
+        ->assertHasFormErrors(['baseCultivar.maintenance']);
+
+    expect($base->maintenance()->sole()->id)->toBe($default->id);
 });
