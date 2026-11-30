@@ -46,7 +46,7 @@ final class MaintenanceForm
         ];
     }
 
-    public static function getRepeaterContent(): array
+    private static function getRepeaterContent(): array
     {
         return [
             Select::make('watering_needs')
@@ -148,7 +148,7 @@ final class MaintenanceForm
     {
         $growthStyles = $get->array('properties.growth_styles');
 
-        return static function (string $attribute, mixed $value, Closure $fail) use ($growthStyles): void {
+        return static function (mixed $value, Closure $fail) use ($growthStyles): void {
             if (! is_array($value)) {
                 return;
             }
