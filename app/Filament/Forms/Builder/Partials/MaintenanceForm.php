@@ -31,8 +31,9 @@ final class MaintenanceForm
                 ->label(__('sections.maintenance'))
                 ->hiddenLabel()
                 ->relationship()
+                ->loadStateFromRelationshipsUsing(self::loadMaintenance(...))
                 ->options(GrowthPattern::class)
-                ->disableOptionWhen(self::notInEnabledGrowthPatterns())
+                ->disableOptionWhen(static fn (Get $get, mixed $value): bool => ! self::isEnabledGroup($value, $get->array('properties.growth_styles')))
                 ->keyFieldName('group')
                 ->default([['group' => GrowthPattern::DEFAULT->value]])
                 ->schema(self::getRepeaterContent())
@@ -125,19 +126,34 @@ final class MaintenanceForm
                 JS);
     }
 
-    private static function notInEnabledGrowthPatterns(): Closure
+    private static function loadMaintenance(TabRepeater $component): void
     {
-        return static function (Get $get, ?string $value): bool {
-            if ($value === GrowthPattern::DEFAULT->value) {
-                return false;
+        // Usual relationship loading. On edit, saved rows replace the
+        // repeater's default state, so older cultivars may need an unsaved default tab.
+        $component->clearCachedExistingRecords();
+        $component->fillFromRelationship();
+
+        $items = $component->getRawState();
+
+        if (! in_array(GrowthPattern::DEFAULT->value, array_column($items, 'group'), true)) {
+            $items[$component->generateUuid() ?? count($items)] = ['group' => GrowthPattern::DEFAULT->value];
+            $component->state($items);
+        }
+    }
             }
 
-            return ! collect($get->array('properties.growth_styles'))
-                ->contains(static function (mixed $pattern) use ($value): bool {
-                    $key = $pattern instanceof GrowthPattern ? $pattern->value : $pattern;
 
-                    return $key === $value;
-                });
         };
+    }
+
+    private static function isEnabledGroup(mixed $value, array $growthStyles): bool
+    {
+        $group = is_string($value) ? GrowthPattern::tryFrom($value) : null;
+
+        return $group !== null && (
+            $group === GrowthPattern::DEFAULT ||
+            in_array($group->value, $growthStyles, true) ||
+            in_array($group, $growthStyles, true)
+        );
     }
 }
