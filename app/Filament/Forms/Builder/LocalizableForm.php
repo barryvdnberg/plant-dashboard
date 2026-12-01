@@ -45,6 +45,8 @@ final class LocalizableForm extends FormBuilder
 
     private static function uniqueTranslationRule(Get $get, Localizable $record): Unique
     {
+        // This rule is built before field validation, 
+        // so it's better to handle non-string input.
         $field = self::normalizeField($get('field'));
 
         return Rule::unique(Localizable::class, 'language_id')
