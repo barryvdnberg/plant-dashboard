@@ -148,7 +148,8 @@ final class MaintenanceForm
     {
         $growthStyles = $get->array('properties.growth_styles');
 
-        return static function (mixed $value, Closure $fail) use ($growthStyles): void {
+        // Keep the first parameter because its passed before the value and failure callback.
+        return static function (string $_attribute, mixed $value, Closure $fail) use ($growthStyles): void {
             if (! is_array($value)) {
                 return;
             }
