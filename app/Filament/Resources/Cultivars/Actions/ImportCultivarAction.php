@@ -38,7 +38,9 @@ class ImportCultivarAction
                 Select::make('cultivar_id')
                     ->label(Cultivar::getModelLabel())
                     ->options(function (Get $get): array {
-                        if (blank($plantId = $get('plant_id'))) {
+                        $plantId = $get->string('plant_id', isNullable: true);
+
+                        if ($plantId === null) {
                             return [];
                         }
 
