@@ -3,6 +3,7 @@
 namespace App\Filament\Support\Concerns;
 
 use Closure;
+use Filament\Schemas\Components\Utilities\Get;
 
 /**
  * Trait CanDynamicallySpanColumns
@@ -33,8 +34,8 @@ trait CanDynamicallySpanColumns
 
     public function columnSpanWhenFieldPresent(array | int | string | Closure | null $span, string $field, string $relativePath = ''): static
     {
-        return $this->columnSpanWhen($span, function ($get) use ($field, $relativePath) {
-            return key_exists($field, $get($relativePath));
+        return $this->columnSpanWhen($span, static function (Get $get) use ($field, $relativePath): bool {
+            return key_exists($field, $get->array($relativePath));
         });
     }
 
@@ -45,8 +46,8 @@ trait CanDynamicallySpanColumns
 
     public function columnSpanWhenFieldMissing(array | int | string | Closure | null $span, string $field, string $relativePath = ''): static
     {
-        return $this->columnSpanWhen($span, function ($get) use ($field, $relativePath) {
-            return ! key_exists($field, $get($relativePath));
+        return $this->columnSpanWhen($span, static function (Get $get) use ($field, $relativePath): bool {
+            return ! key_exists($field, $get->array($relativePath));
         });
     }
 
