@@ -71,8 +71,7 @@ class EditProfile extends BaseEditProfile
                             ->label($group->getLabel())
                             ->options(NameDisplay::class)
                             ->placeholder(function (Get $get): string {
-                                $display = $get('name_display_preference');
-                                $display = $display instanceof NameDisplay ? $display : NameDisplay::tryFrom($display ?? '');
+                                $display = $get->enum('name_display_preference', NameDisplay::class, isNullable: true);
 
                                 return __('preferences.inherit', ['display' => ($display ?? NameDisplay::Scientific)->getLabel()]);
                             })
