@@ -7,6 +7,7 @@ use App\Filament\Resources\Plants\PlantResource;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Resources\Pages\CreateRecord;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Wizard\Step;
 use Filament\Support\Icons\Heroicon;
 
@@ -51,8 +52,8 @@ class CreatePlant extends CreateRecord
             ->icon(Heroicon::Sparkles)
             ->tooltip('Copy base cultivar details')
             ->requiresConfirmation()
-            ->action(function ($get, $arguments, Repeater $component) {
-                $reference = $get('baseCultivar');
+            ->action(function (Get $get, $arguments, Repeater $component) {
+                $reference = $get->array('baseCultivar');
                 unset($reference['name']);
 
                 $state = $component->getState();
