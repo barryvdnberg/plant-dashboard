@@ -88,7 +88,7 @@ final class PlantForm extends FormBuilder implements NameField, ParentField
         return Action::make('generate')
             ->label(__('Generate'))
             ->action(function (Set $set, Get $get): void {
-                $species = Species::find($get('species_id'));
+                $species = Species::find($get->string('species_id', isNullable: true));
 
                 if (! $species) {
                     return;
