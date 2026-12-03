@@ -20,7 +20,7 @@ final class LanguageForm extends FormBuilder implements NameField
         return [
             TextInput::make('code')
                 ->required()
-                ->maxLength(2)
+                ->mask('aa')
                 ->regex('/\A[a-z]{2}\z/')
                 ->unique(ignoreRecord: true),
 
