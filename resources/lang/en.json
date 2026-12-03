@@ -214,6 +214,7 @@
     "Temporary Redirect": "Temporary Redirect",
     "The default maintenance group is required.": "The default maintenance group is required.",
     "The given data was invalid.": "The given data was invalid.",
+    "The language code must contain two lowercase letters.": "The language code must contain two lowercase letters.",
     "The name for the new cultivar. If left empty, the name of the original name will be used.": "The name for the new cultivar. If left empty, the name of the original name will be used.",
     "The response is not a streamed response.": "The response is not a streamed response.",
     "The response is not a view.": "The response is not a view.",

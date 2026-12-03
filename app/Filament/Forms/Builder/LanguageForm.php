@@ -22,7 +22,10 @@ final class LanguageForm extends FormBuilder implements NameField
                 ->required()
                 ->mask('aa')
                 ->regex('/\A[a-z]{2}\z/')
-                ->unique(ignoreRecord: true),
+                ->unique(ignoreRecord: true)
+                ->validationMessages([
+                    'regex' => __('The language code must contain two lowercase letters.'),
+                ]),
 
             TextInput::make('english_name'),
 

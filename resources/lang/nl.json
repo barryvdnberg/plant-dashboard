@@ -214,6 +214,7 @@
     "Temporary Redirect": "Tijdelijke omleiding",
     "The default maintenance group is required.": "De standaard onderhoudsgroep is vereist.",
     "The given data was invalid.": "De gegeven data was ongeldig.",
+    "The language code must contain two lowercase letters.": "De taalcode moet twee kleine letters bevatten.",
     "The name for the new cultivar. If left empty, the name of the original name will be used.": "De naam voor de nieuwe cultivar. Als deze leeg wordt gelaten, wordt de naam van de oorspronkelijke cultivar gebruikt.", 
     "The response is not a streamed response.": "De respons is niet gestreamd.",
     "The response is not a view.": "De respons is geen view.",

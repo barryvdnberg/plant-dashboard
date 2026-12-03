@@ -214,6 +214,7 @@
     "Temporary Redirect": "Redirección temporal",
     "The default maintenance group is required.": "Se requiere el grupo de mantenimiento predeterminado.",
     "The given data was invalid.": "Los datos proporcionados no son válidos.",
+    "The language code must contain two lowercase letters.": "El código de idioma debe contener dos letras minúsculas.",
     "The name for the new cultivar. If left empty, the name of the original name will be used.": "El nombre de la nueva variedad. Si se deja vacío, se usará el nombre de la variedad original.",
     "The response is not a streamed response.": "La respuesta no es una respuesta transmitida.",
     "The response is not a view.": "La respuesta no es una vista.",
