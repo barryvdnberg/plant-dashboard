@@ -3,28 +3,32 @@
 namespace App\Filament\Forms\Builder;
 
 use App\Filament\Forms\Builder\Contracts\NameField;
+use App\Filament\Forms\Components\LanguageFields;
 use App\Filament\Forms\Components\LocalizeRepeater;
-use App\Filament\Forms\Components\NameInput;
-use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\FusedGroup;
 
 final class LanguageForm extends FormBuilder implements NameField
 {
     public static function nameField(): Component
     {
-        return NameInput::make()->columnSpanFull();
+        return FusedGroup::make([
+            LanguageFields\CountryCode::make('code')
+                ->columnSpan(1),
+
+            LanguageFields\NativeName::make()
+                ->columnSpan(9)
+        ])
+            ->label(__('attributes.Name'))
+            ->columns(10)
+            ->columnSpanFull();
     }
 
     public static function attributeFields(): array
     {
         return [
-            TextInput::make('code')
-                ->required()
-                ->mask('aa')
-                ->regex('/\A[a-z]{2}\z/')
-                ->unique(ignoreRecord: true),
-
-            TextInput::make('english_name'),
+            LanguageFields\EnglishName::make('english_name')
+                ->columnSpanFull(),
 
             LocalizeRepeater::make('localizations')
         ];

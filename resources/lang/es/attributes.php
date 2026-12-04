@@ -110,4 +110,13 @@ return [
 
     'synonyms' => 'sinónimos',
     'Synonyms' => 'Sinónimos',
+
+    'english_name' => 'nombre en inglés',
+    'English_name' => 'Nombre en inglés',
+
+    'native_name' => 'nombre nativo',
+    'Native_name' => 'Nombre nativo',
+    
+    'country_code' => 'código del país',
+    'Country_code' => 'Código del país',
 ];

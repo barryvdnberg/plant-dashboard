@@ -110,4 +110,13 @@ return [
 
     'synonyms' => '同義語',
     'Synonyms' => '同義語',
+
+    'english_name' => '英語名',
+    'English_name' => '英語名',
+
+    'native_name' => '母国語名',
+    'Native_name' => '母国語名',
+
+    'country_code' => '国コード',
+    'Country_code' => '国コード',
 ];
