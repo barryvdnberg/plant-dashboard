@@ -214,6 +214,7 @@
     "Temporary Redirect": "一時的なリダイレクト",
     "The default maintenance group is required.": "デフォルトのメンテナンスグループが必要です。",
     "The given data was invalid.": "指定されたデータは無効でした。",
+    "The language code must contain two lowercase letters.": "言語コードは小文字2文字である必要があります。",
     "The name for the new cultivar. If left empty, the name of the original name will be used.": "新しい品種の名前。空の場合は、元の品種の名前が使用されます。",
     "The response is not a streamed response.": "レスポンスは、ストリーミング形式ではありません。",
     "The response is not a view.": "レスポンスは、ビューではありません。",
