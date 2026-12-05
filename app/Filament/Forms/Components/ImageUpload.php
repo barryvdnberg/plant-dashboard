@@ -23,7 +23,6 @@ class ImageUpload extends FileUpload
             ->automaticallyCropImagesToAspectRatio()
             ->automaticallyResizeImagesToHeight('1080')
             ->automaticallyResizeImagesToWidth('1920')
-            ->openable()
-            ->columnSpanFull();
+            ->openable();
     }
 }

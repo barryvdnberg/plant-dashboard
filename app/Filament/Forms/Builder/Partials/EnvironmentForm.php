@@ -3,38 +3,26 @@
 namespace App\Filament\Forms\Builder\Partials;
 
 use App\Enums\GroundNutrition;
-use App\Enums\HardinessZone;
 use App\Enums\Moisture;
 use App\Enums\SunExposure;
 use App\Filament\Forms\Components\HasManySelect;
+use App\Filament\Forms\Components\SoilTypeFields\SoilTypesCheckboxList;
 use App\Filament\Forms\Components\Tooltip;
-use App\Models\SoilType;
-use App\Support\Query\Enums\SelectMode;
-use Filament\Forms\Components\CheckboxList;
+use App\Filament\Forms\Components\WinterHardinessSelect;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Slider;
 use Filament\Forms\Components\Slider\Enums\PipsMode;
 use Filament\Schemas\Schema;
-use Illuminate\Database\Eloquent\Builder;
 
 final class EnvironmentForm
 {
     public static function form(): array
     {
         return [
-            CheckboxList::make('soil_types')
-                ->label(SoilType::getModelLabel())
-                ->relationship('soilTypes', 'name', modifyQueryUsing: function (Builder $query): void {
-                    $query
-                        ->withLocalization()
-                        ->addLocalizationCoalesce(SelectMode::OnlyKeepId);
-                })
-                ->getOptionLabelFromRecordUsing(fn (SoilType $record): string => $record->_label)
+            SoilTypesCheckboxList::make()
                 ->columns(3),
 
-            Select::make('winter_hardiness')
-                ->label(__('attributes.Winter_hardiness'))
-                ->options(HardinessZone::class)
+            WinterHardinessSelect::make()
                 ->afterLabel(Schema::start(Tooltip::make(__('The USDA hardiness zone where this plant can reliably survive winter.')))),
             
             HasManySelect::make('sun_exposures')

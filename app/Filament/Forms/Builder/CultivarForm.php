@@ -12,7 +12,7 @@ use App\Filament\Forms\Builder\Partials\MaintenanceForm;
 use App\Filament\Forms\Builder\Partials\PropertiesForm;
 use App\Filament\Forms\Components\BelongsToSelect;
 use App\Filament\Forms\Components\ColorSelect;
-use App\Filament\Forms\Components\ImageUpload;
+use App\Filament\Forms\Components\CultivarFields;
 use App\Filament\Forms\Components\LocalizeRepeater;
 use App\Filament\Forms\Components\NameInput;
 use App\Filament\Schemas\Components\RelationshipTabs\RelationshipTab;
@@ -52,9 +52,8 @@ final class CultivarForm extends FormBuilder implements NameField, ParentField
     public static function attributeFields(): array
     {
         return [
-            ImageUpload::make('image_paths')
-                ->multiple()
-                ->directory('uploads/images/cultivars'),
+            CultivarFields\CultivarImageUpload::make()
+                ->columnSpanFull(),
 
             ColorSelect::make('colors')
                 ->columnSpanFull(),

@@ -14,7 +14,8 @@ class NameInput extends TextInput
         if (! $name) {
             $name = 'name';
         }
-        /** @var static $field */
+
+        /** @var self $field */
         $field = parent::make($name);
 
         return $field
