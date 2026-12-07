@@ -13,6 +13,7 @@ use App\Filament\Forms\Builder\Partials\PropertiesForm;
 use App\Filament\Forms\Components\BelongsToSelect;
 use App\Filament\Forms\Components\ColorSelect;
 use App\Filament\Forms\Components\CultivarFields;
+use App\Filament\Forms\Components\EnvironmentFields\PhRangeSlider;
 use App\Filament\Forms\Components\LocalizeRepeater;
 use App\Filament\Forms\Components\NameInput;
 use App\Filament\Schemas\Components\RelationshipTabs\RelationshipTab;
@@ -107,12 +108,5 @@ final class CultivarForm extends FormBuilder implements NameField, ParentField
         return filled(array_filter(
             Arr::except($state, ['id', 'cultivar_id', 'created_at', 'updated_at'])
         ));
-    }
-
-    private static function parsePhFieldDefault(array &$state)
-    {
-        if (($state['ph_range'] ?? null) == [6.0, 8.0]) {
-            $state['ph_range'] = null;
-        }
     }
 }
