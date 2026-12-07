@@ -3,7 +3,7 @@
 namespace App\Filament\Forms\Builder\Partials;
 
 use App\Enums\LeafRetention;
-use App\Filament\Forms\Components\ColorSelect;
+use App\Filament\Forms\Components\FoliageFields\FoliageColorSelect;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Group;
@@ -17,30 +17,24 @@ final class FoliageForm
                 ->label(__('attributes.Retention'))
                 ->options(LeafRetention::class),
 
-            ColorSelect::make('default_colors')
-                ->label(__('attributes.Leaf_colors'))
-                ->pivotData(['tag' => 'default']),
+            FoliageColorSelect::make('default')
+                ->label(__('attributes.Leaf_colors')),
 
             Checkbox::make('seasonal_color_change')
                 ->label(__('attributes.Seasonal_color_change')),
 
             Group::make([
-                ColorSelect::make('spring_colors')
-                    ->label(__('attributes.Spring_colors'))
-                    ->pivotData(['tag' => 'spring']),
+                FoliageColorSelect::make('spring')
+                    ->label(__('attributes.Spring_colors')),
 
-                ColorSelect::make('summer_colors')
-                    ->label(__('attributes.Summer_colors'))
-                    ->pivotData(['tag' => 'summer']),
-                    
-                ColorSelect::make('fall_colors')
-                    ->label(__('attributes.Fall_colors'))
-                    ->pivotData(['tag' => 'fall']),
+                FoliageColorSelect::make('summer')
+                    ->label(__('attributes.Summer_colors')),
 
-                ColorSelect::make('winter_colors')
-                    ->label(__('attributes.Winter_colors'))
-                    ->pivotData(['tag' => 'winter']),
+                FoliageColorSelect::make('fall')
+                    ->label(__('attributes.Fall_colors')),
 
+                FoliageColorSelect::make('winter')
+                    ->label(__('attributes.Winter_colors')),
             ])
                 ->visibleJs(<<<'JS'
                     $get('seasonal_color_change')
