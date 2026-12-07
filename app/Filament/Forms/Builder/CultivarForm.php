@@ -89,8 +89,7 @@ final class CultivarForm extends FormBuilder implements NameField, ParentField
                     ->schema(MaintenanceForm::form()),
                 Tab::make()
                     ->label(__('attributes.Localizations'))
-                    ->schema([LocalizeRepeater::make('localizations')->default([])])
-
+                    ->schema([LocalizeRepeater::make('localizations')->default([])]),
             ])
                 ->key('cultivars-tabs')
                 ->lazyLoaded()
