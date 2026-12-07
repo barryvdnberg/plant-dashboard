@@ -71,9 +71,10 @@ final class CultivarForm extends FormBuilder implements NameField, ParentField
                     ->label(PlantEnvironment::getModelLabel())
                     ->schema(EnvironmentForm::form())
                     ->relationship('environment', function (?array $state): bool {
-                        $state ??= [];
-                        
-                        self::parsePhFieldDefault($state);
+                        // The slider's initial range alone should never create an environment record.
+                        if (($state['ph_range'] ?? null) == PhRangeSlider::DEFAULT_RANGE) {
+                            unset($state['ph_range']);
+                        }
 
                         return self::hasFilledFields($state);
                     }),
