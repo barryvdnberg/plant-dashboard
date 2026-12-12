@@ -19,7 +19,8 @@ final class PropertiesForm
 
             // The maintenance tab uses the current selection to offer growth-specific groups.
             PropertiesFields\GrowthStylesSelect::make()
-                ->live(),
+                ->live()
+                ->partiallyRenderComponentsAfterStateUpdated(['../maintenance']),
 
             PropertiesFields\GardenStylesSelect::make('garden_styles'),
 
