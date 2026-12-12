@@ -4,19 +4,28 @@ namespace App\Filament\Forms\Components\MaintenanceFields;
 
 use App\Enums\GrowthPattern;
 use App\Filament\Forms\Components\TabRepeater;
+use App\Filament\Support\FormFieldDependency;
 use Closure;
 use Filament\Schemas\Components\Utilities\Get;
 
-final class MaintenanceGroupsRepeater
+final class MaintenanceGroupsRepeater extends TabRepeater
 {
-    public static function make(): TabRepeater
+    private const GROWTH_STYLES_PATH = 'properties.growth_styles';
+
+    public static function getDefaultName(): string
     {
-        return TabRepeater::make('maintenance')
-            ->label(__('sections.maintenance'))
+        return 'maintenance';
+    }
+
+    public function setUp(): void
+    {
+        parent::setUp();
+
+        $this->label(__('sections.maintenance'))
             ->relationship()
             ->loadStateFromRelationshipsUsing(self::loadMaintenance(...))
             ->options(GrowthPattern::class)
-            ->disableOptionWhen(static fn (Get $get, mixed $value): bool => ! self::isEnabledGroup($value, $get->array('properties.growth_styles')))
+            ->disableOptionWhen(static fn (Get $get, mixed $value): bool => ! self::isEnabledGroup($value, $get->array(self::GROWTH_STYLES_PATH)))
             ->keyFieldName('group')
             ->default([['group' => GrowthPattern::DEFAULT->value]])
             ->required()
@@ -25,6 +34,13 @@ final class MaintenanceGroupsRepeater
             ->itemDeletable(static fn (array $item): bool => ($item['group'] ?? null) !== GrowthPattern::DEFAULT->value)
             ->itemEditable(static fn (array $item): bool => ($item['group'] ?? null) !== GrowthPattern::DEFAULT->value)
             ->cloneable();
+    }
+
+    public function callAfterStateHydrated(): static
+    {
+        FormFieldDependency::requireField($this, self::GROWTH_STYLES_PATH);
+
+        return parent::callAfterStateHydrated();
     }
 
     private static function loadMaintenance(TabRepeater $component): void
@@ -43,7 +59,7 @@ final class MaintenanceGroupsRepeater
 
     private static function maintenanceGroupsRule(Get $get): Closure
     {
-        $growthStyles = $get->array('properties.growth_styles');
+        $growthStyles = $get->array(self::GROWTH_STYLES_PATH);
 
         // Laravel passes the field path first, even though this rule doesn't read it.
         return static function (string $_attribute, mixed $value, Closure $fail) use ($growthStyles): void {

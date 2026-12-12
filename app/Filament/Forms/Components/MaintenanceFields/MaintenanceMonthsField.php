@@ -7,6 +7,7 @@ use App\Filament\Forms\Components\MatrixField;
 use App\Filament\Forms\Components\Tooltip;
 use App\Filament\Schemas\Schema;
 use App\Filament\Schemas\Schema as HideableSchema;
+use App\Filament\Support\FormFieldDependency;
 use Filament\Actions\Action;
 use Filament\Schemas\Components\Icon;
 use Filament\Schemas\Components\Text;
@@ -23,7 +24,9 @@ final class MaintenanceMonthsField
             ->columnLabels(Month::class)
             ->layout(12, 1)
             ->size(Size::Large)
-            ->belowContent(self::generateMaintenanceMonthsSchema())
+            ->belowContent(static fn (MatrixField $component): ?Schema => FormFieldDependency::hasField($component, '../../blooming.months')
+                ? self::generateMaintenanceMonthsSchema()
+                : null)
             ->afterLabel(Schema::start(Tooltip::make(__('Indicates whether a given month is suitable for applying maintenance tasks, such as pruning.'))));
     }
 

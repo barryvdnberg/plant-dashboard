@@ -4,6 +4,7 @@ namespace App\Filament\Forms\Components\PlantFields;
 
 use App\Filament\Forms\Components\NameInput;
 use App\Filament\Schemas\Schema as HideableSchema;
+use App\Filament\Support\FormFieldDependency;
 use App\Models\Species;
 use Filament\Actions\Action;
 use Filament\Schemas\Components\Icon;
@@ -18,7 +19,9 @@ class Name
     public static function make(): NameInput
     {
         return NameInput::make()
-            ->belowContent(self::generateNameSchema());
+            ->belowContent(static fn (NameInput $component): ?Schema => FormFieldDependency::hasField($component, 'species_id')
+                ? self::generateNameSchema()
+                : null);
     }
 
     private static function generateNameSchema(): Schema
