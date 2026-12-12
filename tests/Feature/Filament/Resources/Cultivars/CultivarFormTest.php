@@ -159,6 +159,7 @@ it('parses and persists a complete cultivar payload and reloads the saved fields
             'colors' => [$pink->id],
             'foliage.winter_colors' => [$silver->id],
             'environment.ph_range' => [5.5, 7.5],
+            "maintenance.{$maintenanceKey}.difficulty" => MaintenanceDifficulty::BEGINNER->value,
             "maintenance.{$maintenanceKey}.shortening" => $shortening,
             "maintenance.{$maintenanceKey}.recommendations" => $recommendations,
             "localizations.record-{$translation->id}.synonyms" => 'Early Glow',
@@ -168,6 +169,7 @@ it('parses and persists a complete cultivar payload and reloads the saved fields
             'foliage.spring_colors' => [],
             'environment.sun_exposures' => [SunExposure::HALF_SHADE->value],
             'blooming.months' => [Month::JUNE->value],
+            "maintenance.{$maintenanceKey}.difficulty" => MaintenanceDifficulty::INTERMEDIATE->value,
             "maintenance.{$maintenanceKey}.recommendations" => $updatedRecommendations,
         ])
         ->call('save')
@@ -186,6 +188,7 @@ it('parses and persists a complete cultivar payload and reloads the saved fields
         ->and($cultivar->blooming->months()->sole()->index)->toBe(Month::JUNE->value)
         ->and($cultivar->blooming->colors->modelKeys())->toBe([$pink->id])
         ->and($cultivar->maintenance()->sole()->id)->toBe($maintenance->id)
+        ->and($maintenance->fresh()->difficulty)->toBe(MaintenanceDifficulty::INTERMEDIATE)
         ->and($maintenance->recommendations()->orderBy('position')->pluck('value', 'position')->all())
         ->toBe(array_combine(range(1, 12), $updatedRecommendations))
         ->and($cultivar->localizations()->sole()->value)->toBe('Spring Glow azalea');
