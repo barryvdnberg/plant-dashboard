@@ -3,13 +3,21 @@
 use App\Enums\GrowthPattern;
 use App\Enums\HardinessZone;
 use App\Enums\Month;
+use App\Filament\Forms\Builder\Partials\MaintenanceForm;
 use App\Filament\Resources\Plants\Pages\CreatePlant;
 use App\Filament\Resources\Plants\Pages\EditPlant;
+use App\Filament\Resources\Species\Pages\EditSpecies;
+use App\Filament\Resources\Species\RelationManagers\PlantsRelationManager;
+use App\Models\Cultivar;
 use App\Models\Plant;
 use App\Models\Species;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Field;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Schema;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseHas;
@@ -65,6 +73,43 @@ it('generates the plant name from the selected species', function (): void {
         ->fillForm(['species_id' => $species->getKey()])
         ->callAction(TestAction::make('generate')->schemaComponent('name'))
         ->assertSchemaStateSet(['name' => $species->name]);
+});
+
+it('omits name generation when the species is supplied by the relationship', function (): void {
+    createRequiredLanguages();
+    $species = Species::factory()->create();
+    $page = livewire(PlantsRelationManager::class, [
+        'ownerRecord' => $species,
+        'pageClass' => EditSpecies::class,
+    ])->mountAction(TestAction::make('create')->table());
+
+    $manager = $page->instance();
+    $name = $manager->getSchema($manager->getMountedActionSchemaName())->getComponentByStatePath('name');
+    expect($name)->toBeInstanceOf(TextInput::class)
+        ->and($name->getChildSchema(Field::BELOW_CONTENT_SCHEMA_KEY))->toBeNull();
+
+    $page->fillForm(['name' => 'Manual plant name', 'localizations' => []])
+        ->callMountedAction()
+        ->assertHasNoActionErrors();
+
+    expect($species->plants()->sole()->name)->toBe('Manual plant name');
+});
+
+it('requires growth styles in the same cultivar scope as maintenance', function (): void {
+    createRequiredLanguages();
+    $page = livewire(CreatePlant::class);
+    $schema = Schema::make($page->instance())
+        ->model(Cultivar::class)
+        ->statePath('data')
+        ->components([
+            Group::make([TextInput::make('properties.growth_styles')])->statePath('otherCultivar'),
+            Group::make(MaintenanceForm::form())->statePath('baseCultivar'),
+        ]);
+
+    expect(fn () => $schema->fill())->toThrow(
+        LogicException::class,
+        'Form field [data.baseCultivar.maintenance] requires [data.baseCultivar.properties.growth_styles] in the same schema.',
+    );
 });
 
 it('saves base details and a named cultivar through all steps of the plant wizard', function (): void {
