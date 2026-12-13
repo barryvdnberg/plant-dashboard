@@ -2,105 +2,64 @@
 
 namespace App\Filament\Pages\Auth;
 
-use App\Enums\NameDisplay;
-use App\Enums\NameDisplayGroup;
-use Filament\Auth\Pages\EditProfile as BaseEditProfile;
-use Filament\Facades\Filament;
-use Filament\Forms\Components\Select;
-use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Text;
-use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
-use Filament\Support\Components\Attributes\Exposed;
-use Filament\Support\Components\Attributes\Unexposed;
 use Illuminate\Support\Arr;
-use Illuminate\Validation\Rule;
 
-class EditProfile extends BaseEditProfile
+class EditProfile extends AdminProfileForm
 {
-    #[Unexposed]
-    public function mount(): void
-    {
-        $this->authorizeAdmin();
-        parent::mount();
-    }
+    private const PROFILE_ATTRIBUTES = ['name', 'email'];
 
-    #[Exposed]
-    public function save(): void
+    public function content(Schema $schema): Schema
     {
-        $this->authorizeAdmin();
-        parent::save();
-    }
-
-    protected function authorizeAdmin(): void
-    {
-        abort_unless(Filament::getCurrentPanel()?->getId() === 'admin' && $this->getUser()->is_admin, 403);
+        // Eager tabs switch in the browser, and each form keeps its own Livewire state.
+        return $schema->components([
+            Tabs::make(static::getLabel())
+                ->key('profile-tabs')
+                ->contained(false)
+                ->persistTabInQueryString()
+                ->tabs([
+                    Tab::make(__('preferences.account'))
+                        ->key('account', isInheritable: false)
+                        ->schema([
+                            $this->getFormContentComponent(),
+                            Livewire::make(ChangePassword::class),
+                            ...Arr::wrap($this->getMultiFactorAuthenticationContentComponent()),
+                        ]),
+                    Tab::make(__('preferences.display_preferences'))
+                        ->key('preferences', isInheritable: false)
+                        ->schema([Livewire::make(EditDisplayPreferences::class)]),
+                ]),
+        ]);
     }
 
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make(__('preferences.account'))->schema([
-                $this->getNameFormComponent(),
-                $this->getEmailFormComponent(),
-                $this->getPasswordFormComponent(),
-                $this->getPasswordConfirmationFormComponent(),
+            Section::make(static::getLabel())->schema([
+                $this->getNameFormComponent()->autocomplete('name'),
+                $this->getEmailFormComponent()->autocomplete('email'),
                 $this->getCurrentPasswordFormComponent(),
             ]),
-            Section::make(__('preferences.region'))->schema([
-                Select::make('locale')
-                    ->label(__('preferences.locale'))
-                    ->helperText(__('preferences.locale_help'))
-                    ->placeholder(__('preferences.default_locale'))
-                    ->options(config('localization.locales'))
-                    ->rules(['nullable', Rule::in(array_keys(config('localization.locales')))]),
-            ]),
-            Section::make(__('preferences.names'))
-                ->description(__('preferences.names_help'))
-                ->schema([
-                    Select::make('name_display_preference')
-                        ->label(__('preferences.global'))
-                        ->options(NameDisplay::class)
-                        ->required()
-                        ->rule(Rule::enum(NameDisplay::class))
-                        ->live(),
-                    Text::make(__('preferences.overrides_help')),
-                    Fieldset::make(__('preferences.overrides'))
-                        ->schema(array_map(fn (NameDisplayGroup $group) => Select::make('name_display_overrides.'.$group->value)
-                            ->label($group->getLabel())
-                            ->options(NameDisplay::class)
-                            ->placeholder(function (Get $get): string {
-                                $display = $get->enum('name_display_preference', NameDisplay::class, isNullable: true);
-
-                                return __('preferences.inherit', ['display' => ($display ?? NameDisplay::Scientific)->getLabel()]);
-                            })
-                            ->rules(['nullable', Rule::enum(NameDisplay::class)]), NameDisplayGroup::cases())),
-                ]),
         ]);
     }
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $data['name_display_preference'] ??= NameDisplay::Scientific->value;
-        $data['name_display_overrides'] ??= [];
-
-        return $data;
+        // The parent fills from the user model, so filter the values sent to this form.
+        return Arr::only($data, self::PROFILE_ATTRIBUTES);
     }
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        $data['name_display_overrides'] = array_filter(
-            Arr::only($data['name_display_overrides'] ?? [], array_column(NameDisplayGroup::cases(), 'value')),
-            fn ($value) => filled($value),
-        ) ?: null;
-
-        return $data;
+        return Arr::only($data, self::PROFILE_ATTRIBUTES);
     }
 
-    protected function getRedirectUrl(): ?string
+    protected function afterSave(): void
     {
-        // A fresh admin request applies the selected language to the whole layout.
-        return static::getUrl(panel: 'admin');
+        $this->data = Arr::only($this->data ?? [], self::PROFILE_ATTRIBUTES);
     }
 }

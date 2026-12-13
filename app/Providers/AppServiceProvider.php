@@ -32,9 +32,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         TextInput::configureUsing(function (TextInput $textInput): void {
+            // Login and password changes must use the exact password entered.
             $textInput
                 ->maxLength(100)
-                ->trim();
+                ->trim(static fn (TextInput $component): bool => ! $component->isPassword());
         });
 
         FilamentColor::register([

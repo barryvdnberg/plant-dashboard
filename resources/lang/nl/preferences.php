@@ -2,6 +2,7 @@
 
 return [
     'account' => 'Account',
+    'display_preferences' => 'Weergavevoorkeuren',
     'region' => 'Regionale instellingen',
     'locale' => 'Taal',
     'locale_help' => 'Voor de beheerinterface en vertaalde namen.',

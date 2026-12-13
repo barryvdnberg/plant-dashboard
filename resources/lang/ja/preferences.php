@@ -2,6 +2,7 @@
 
 return [
     'account' => 'アカウント',
+    'display_preferences' => '表示設定',
     'region' => '地域設定',
     'locale' => '言語',
     'locale_help' => '管理画面と翻訳された名前に使用します。',

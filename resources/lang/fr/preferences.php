@@ -2,6 +2,7 @@
 
 return [
     'account' => 'Compte',
+    'display_preferences' => 'Préférences d’affichage',
     'region' => 'Paramètres régionaux',
     'locale' => 'Langue',
     'locale_help' => 'Pour l’interface d’administration et les noms traduits.',
