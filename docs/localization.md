@@ -42,7 +42,7 @@ Color definitions and localized labels use persistent caches with request-level 
 
 ## Admin profile preferences
 
-The admin user menu links to Filament's standard profile page at `/admin/profile`. It keeps Filament's default account and password handling and adds regional and display settings on top. One language setting controls both the UI and translated model names. Supported interface languages live in `config/localization.php`. Leaving the locale blank falls back to `config('app.locale')`.
+The admin user menu links to `/admin/profile`. Account and Display preferences load together and switch in the browser. Account has separate saves for profile details and password changes. Display preferences saves regional settings and botanical name display together. One language setting controls both the admin UI and translated model names. Supported interface languages live in `config/localization.php`. Leaving the locale blank falls back to `config('app.locale')`.
 
 `users.name_display_preference` switches between scientific and translated names (defaulting to scientific). For granular control, `users.name_display_overrides` holds a nullable JSON map with keys for `families`, `genera`, `species`, `plants`, and `cultivars`. Any missing key inherits the global setting:
 
